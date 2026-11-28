@@ -1,0 +1,143 @@
+{
+ "actions": [],
+ "allow_bulk_edit": 1,
+ "allow_rename": 1,
+ "autoname": "CA.-.###",
+ "creation": "2026-11-27 11:59:44.368949",
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "field_order": [
+  "original_contract",
+  "amendment_number",
+  "document",
+  "effective_date",
+  "column_break_cebr",
+  "amendment_title",
+  "reason",
+  "status",
+  "section_break_mmxp",
+  "changes"
+ ],
+ "fields": [
+  {
+   "fieldname": "original_contract",
+   "fieldtype": "Link",
+   "in_list_view": 1,
+   "label": "Original Contract",
+   "options": "Contract",
+   "reqd": 1
+  },
+  {
+   "fieldname": "amendment_number",
+   "fieldtype": "Int",
+   "in_list_view": 1,
+   "label": "Amendment Number",
+   "non_negative": 1,
+   "reqd": 1
+  },
+  {
+   "fieldname": "document",
+   "fieldtype": "Attach",
+   "label": "Document"
+  },
+  {
+   "fieldname": "effective_date",
+   "fieldtype": "Date",
+   "label": "Effective Date"
+  },
+  {
+   "fieldname": "column_break_cebr",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "amendment_title",
+   "fieldtype": "Data",
+   "in_list_view": 1,
+   "label": "Amendment Title",
+   "reqd": 1
+  },
+  {
+   "fieldname": "reason",
+   "fieldtype": "Small Text",
+   "in_list_view": 1,
+   "label": "Reason",
+   "reqd": 1
+  },
+  {
+   "default": "Draft",
+   "fieldname": "status",
+   "fieldtype": "Select",
+   "label": "Status",
+   "options": "Draft\nUnder Review\nApproved\nSent for Signature\nExecuted\nRejected\nCancelled",
+   "reqd": 1
+  },
+  {
+   "fieldname": "section_break_mmxp",
+   "fieldtype": "Section Break"
+  },
+  {
+   "fieldname": "changes",
+   "fieldtype": "Text Editor",
+   "label": "Changes",
+   "reqd": 1
+  }
+ ],
+ "grid_page_length": 50,
+ "links": [],
+ "modified": "2026-11-27 13:28:33.560804",
+ "modified_by": "Administrator",
+ "module": "Contract Management",
+ "name": "Contract Amendment",
+ "naming_rule": "Expression",
+ "owner": "Administrator",
+ "permissions": [
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "System Manager",
+   "share": 1,
+   "write": 1
+  },
+  {
+   "create": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "Contract Manager",
+   "share": 1,
+   "write": 1
+  },
+  {
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "Contract Reviewer",
+   "share": 1,
+   "write": 1
+  },
+  {
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "Contract Approver",
+   "share": 1
+  }
+ ],
+ "row_format": "Dynamic",
+ "rows_threshold_for_grid_search": 20,
+ "sort_field": "creation",
+ "sort_order": "DESC",
+ "states": [],
+ "track_changes": 1
+}

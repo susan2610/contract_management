@@ -53,3 +53,7 @@ jspm_packages/
 
 # Aider AI Chat
 .aider*
+
+# Built by the frontend
+contract_management/public/frontend
+contract_management/www/my-contracts.html

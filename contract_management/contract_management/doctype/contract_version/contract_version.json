@@ -1,0 +1,165 @@
+{
+ "actions": [],
+ "allow_bulk_edit": 1,
+ "allow_rename": 1,
+ "autoname": "CV.-.###",
+ "creation": "2026-11-27 11:40:08.192445",
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "field_order": [
+  "contract",
+  "version_number",
+  "document",
+  "column_break_rvyd",
+  "version_title",
+  "version_type",
+  "section_break_hdqg",
+  "change_summary",
+  "section_break_kuqo",
+  "created_by",
+  "is_current_version",
+  "column_break_ejqw",
+  "created_on",
+  "review_status"
+ ],
+ "fields": [
+  {
+   "fieldname": "contract",
+   "fieldtype": "Link",
+   "in_list_view": 1,
+   "label": "Contract",
+   "options": "Contract",
+   "reqd": 1
+  },
+  {
+   "fieldname": "version_number",
+   "fieldtype": "Int",
+   "in_list_view": 1,
+   "label": "Version Number",
+   "reqd": 1
+  },
+  {
+   "fieldname": "document",
+   "fieldtype": "Attach",
+   "in_list_view": 1,
+   "label": "Document",
+   "reqd": 1
+  },
+  {
+   "fieldname": "column_break_rvyd",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "version_title",
+   "fieldtype": "Data",
+   "label": "Version Title"
+  },
+  {
+   "fieldname": "version_type",
+   "fieldtype": "Select",
+   "in_list_view": 1,
+   "label": "Version Type",
+   "options": "Initial Draft\nRevised Draft\nLegal Review\nFinal Version\nAmendment",
+   "reqd": 1
+  },
+  {
+   "fieldname": "section_break_hdqg",
+   "fieldtype": "Section Break"
+  },
+  {
+   "fieldname": "change_summary",
+   "fieldtype": "Text Editor",
+   "label": "Change Summary"
+  },
+  {
+   "fieldname": "section_break_kuqo",
+   "fieldtype": "Section Break"
+  },
+  {
+   "fieldname": "created_by",
+   "fieldtype": "Link",
+   "label": "Created By",
+   "options": "User"
+  },
+  {
+   "default": "0",
+   "fieldname": "is_current_version",
+   "fieldtype": "Check",
+   "label": "Is Current Version"
+  },
+  {
+   "fieldname": "column_break_ejqw",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "created_on",
+   "fieldtype": "Datetime",
+   "label": "Created On"
+  },
+  {
+   "default": "Draft",
+   "fieldname": "review_status",
+   "fieldtype": "Select",
+   "label": "Review Status",
+   "options": "Draft\nIn Review\nApproved\nRejected\nSuperseded"
+  }
+ ],
+ "grid_page_length": 50,
+ "links": [],
+ "modified": "2026-11-27 13:25:59.948796",
+ "modified_by": "Administrator",
+ "module": "Contract Management",
+ "name": "Contract Version",
+ "naming_rule": "Expression",
+ "owner": "Administrator",
+ "permissions": [
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "System Manager",
+   "share": 1,
+   "write": 1
+  },
+  {
+   "create": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "Contract Manager",
+   "share": 1,
+   "write": 1
+  },
+  {
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "Contract Reviewer",
+   "share": 1,
+   "write": 1
+  },
+  {
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "Contract Approver",
+   "share": 1
+  }
+ ],
+ "row_format": "Dynamic",
+ "rows_threshold_for_grid_search": 20,
+ "sort_field": "creation",
+ "sort_order": "DESC",
+ "states": [],
+ "track_changes": 1
+}

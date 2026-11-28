@@ -1,12 +1,13 @@
 
 <script setup lang="ts">
+import { onMounted, ref } from 'vue'
 import {
   Badge,
   Button,
   ErrorMessage,
   PageHeader,
   PageHeaderTitle,
-  useCall,
+  frappeRequest,
   useColorScheme,
 } from 'frappe-ui'
 
@@ -21,11 +22,27 @@ interface Contract {
 
 const { resolvedColorScheme, toggleColorScheme } = useColorScheme()
 
-const contracts = useCall<Contract[]>({
-  url: '/api/method/contract_management.api.counterparty_portal.get_my_contracts',
-  transform: (response: { message: Contract[] }) => response.message,
-})
+const contracts = ref<Contract[]>([])
+const loading = ref(false)
+const error = ref('')
 
+async function loadContracts() {
+  loading.value = true
+  error.value = ''
+
+  try {
+    contracts.value = await frappeRequest<Contract[]>({
+      url: '/api/method/contract_management.api.counterparty_portal.get_my_contracts',
+      method: 'GET',
+    })
+  } catch (err) {
+    error.value = err instanceof Error ? err.message : 'Unable to load contracts.'
+  } finally {
+    loading.value = false
+  }
+}
+
+onMounted(loadContracts)
 function formatDate(date: string | null) {
   if (!date) return '—'
 
@@ -57,31 +74,31 @@ function formatDate(date: string | null) {
 
     <div class="flex items-center justify-between">
       <p class="text-sm text-ink-gray-6">
-        {{ contracts.data?.length ?? 0 }} contracts
+        {{ contracts.length }} contracts
       </p>
 
       <Button
         label="Refresh"
         icon-left="lucide-refresh-cw"
-        :loading="contracts.loading"
-        @click="contracts.reload()"
+        :loading="loading"
+        @click="loadContracts"
       />
     </div>
 
     <ErrorMessage
-      v-if="contracts.error"
-      :message="contracts.error"
+      v-if="error"
+      :message="error"
     />
 
     <div
-      v-else-if="contracts.loading && !contracts.data"
+      v-else-if="loading && contracts.length === 0"
       class="py-10 text-center text-ink-gray-6"
     >
       Loading your contracts...
     </div>
 
     <div
-      v-else-if="contracts.data?.length === 0"
+      v-else-if="contracts?.length === 0"
       class="rounded-lg border border-outline-gray-1 p-8 text-center"
     >
       <h2 class="font-medium text-ink-gray-8">
@@ -93,7 +110,7 @@ function formatDate(date: string | null) {
     </div>
 
     <div
-      v-else-if="contracts.data?.length"
+      v-else-if="contracts?.length"
       class="overflow-x-auto rounded-lg border border-outline-gray-1"
     >
       <table class="w-full text-left text-sm">
@@ -119,7 +136,7 @@ function formatDate(date: string | null) {
 
         <tbody>
           <tr
-            v-for="contract in contracts.data"
+            v-for="contract in contracts"
             :key="contract.name"
             class="border-t border-outline-gray-1"
           >

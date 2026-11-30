@@ -6,6 +6,25 @@ from frappe.model.document import Document
 
 
 class ContractVersion(Document):
+    # begin: auto-generated types
+    # This code is auto-generated. Do not modify anything in this block.
+
+    from typing import TYPE_CHECKING
+
+    if TYPE_CHECKING:
+        from frappe.types import DF
+
+        change_summary: DF.TextEditor | None
+        contract: DF.Link
+        created_by: DF.Link | None
+        created_on: DF.Datetime | None
+        document: DF.Attach
+        is_current_version: DF.Check
+        review_status: DF.Literal["Draft", "In Review", "Approved", "Rejected", "Superseded"]
+        version_number: DF.Int
+        version_title: DF.Data | None
+        version_type: DF.Literal["Initial Draft", "Revised Draft", "Legal Review", "Final Version", "Amendment"]
+    # end: auto-generated types
 
     def before_insert(self):
         self.set_version_number()

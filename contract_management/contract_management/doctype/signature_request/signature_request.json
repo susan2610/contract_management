@@ -69,12 +69,12 @@
    "fieldtype": "Attach",
    "label": "Signed Document"
   },
-    {
+  {
    "fieldname": "signing_fields",
    "fieldtype": "Code",
+   "hidden": 1,
    "label": "Signing Fields",
-   "options": "JSON",
-   "hidden": 1
+   "options": "JSON"
   },
   {
    "fieldname": "section_break_iipa",
@@ -88,7 +88,7 @@
  ],
  "grid_page_length": 50,
  "links": [],
- "modified": "2026-11-27 13:28:03.477836",
+ "modified": "2026-11-30 10:59:45.151739",
  "modified_by": "Administrator",
  "module": "Contract Management",
  "name": "Signature Request",
@@ -140,8 +140,10 @@
  ],
  "row_format": "Dynamic",
  "rows_threshold_for_grid_search": 20,
+ "show_title_field_in_link": 1,
  "sort_field": "creation",
  "sort_order": "DESC",
  "states": [],
+ "title_field": "contract",
  "track_changes": 1
 }

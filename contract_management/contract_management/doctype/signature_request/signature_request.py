@@ -20,6 +20,7 @@ class SignatureRequest(Document):
 		remarks: DF.SmallText | None
 		sent_on: DF.Datetime | None
 		signed_document: DF.Attach | None
+		signing_fields: DF.Code | None
 		status: DF.Literal["Draft", "Sent", "In Progress", "Completed", "Rejected", "Cancelled", "Failed"]
 		version: DF.Link
 	# end: auto-generated types

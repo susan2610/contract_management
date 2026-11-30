@@ -132,7 +132,7 @@
  ],
  "grid_page_length": 50,
  "links": [],
- "modified": "2026-11-27 13:24:03.642645",
+ "modified": "2026-11-30 11:00:09.264626",
  "modified_by": "Administrator",
  "module": "Contract Management",
  "name": "Contract",
@@ -185,8 +185,10 @@
  ],
  "row_format": "Dynamic",
  "rows_threshold_for_grid_search": 20,
+ "show_title_field_in_link": 1,
  "sort_field": "creation",
  "sort_order": "DESC",
  "states": [],
+ "title_field": "contract_title",
  "track_changes": 1
 }

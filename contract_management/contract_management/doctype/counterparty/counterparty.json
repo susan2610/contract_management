@@ -118,7 +118,7 @@
  ],
  "grid_page_length": 50,
  "links": [],
- "modified": "2026-11-27 13:25:24.301252",
+ "modified": "2026-11-30 11:00:42.512842",
  "modified_by": "Administrator",
  "module": "Contract Management",
  "name": "Counterparty",
@@ -169,8 +169,10 @@
  ],
  "row_format": "Dynamic",
  "rows_threshold_for_grid_search": 20,
+ "show_title_field_in_link": 1,
  "sort_field": "creation",
  "sort_order": "DESC",
  "states": [],
+ "title_field": "party_name",
  "track_changes": 1
 }

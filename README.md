@@ -19,14 +19,6 @@ The application also includes a Vue 3-based counterparty portal.
 - Manual signature status synchronization.
 - Counterparty portal for viewing associated contracts.
 
-## Main DocTypes
-
-| DocType | Description |
-|---|---|
-| Contract | Stores contract details, ownership, counterparty, and lifecycle information. |
-| Contract Version | Maintains different versions of a contract and their uploaded documents. |
-| Counterparty | Stores external organization and contact information. |
-| Signature Request | Tracks electronic signature requests associated with contracts and versions. |
 
 ## Contract Management Workflow
 

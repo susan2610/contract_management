@@ -1,1 +1,18 @@
+
 @import 'frappe-ui/style.css';
+
+:root {
+  --clm-primary: #3156C8;
+  --clm-primary-dark: #2746A3;
+  --clm-navy: #172B4D;
+  --clm-page: #F8FAFC;
+  --clm-white: #FFFFFF;
+  --clm-border: #E2E8F0;
+  --clm-text: #64748B;
+}
+
+body {
+  margin: 0;
+  font-family: 'Urbanist', sans-serif;
+  background-color: var(--clm-page);
+}

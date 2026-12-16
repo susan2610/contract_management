@@ -1,9 +1,9 @@
-
 # Copyright (c) 2026, Susanna and contributors
 # For license information, please see license.txt
 
 import frappe
 from frappe.model.document import Document
+from contract_management.contract_management.doctype.contract_version.contract_version import add_contract_version
 
 
 class ContractAmendment(Document):
@@ -26,6 +26,7 @@ class ContractAmendment(Document):
 	# end: auto-generated types
 
 	_DOCTYPE_NAME = "Contract Amendment"
+
 
 	def before_insert(self):
 		self.set_amendment_number()
@@ -56,16 +57,27 @@ class ContractAmendment(Document):
 
 		if self.status == "Executed" and not self.document:
 			frappe.throw(
-				"Attach the executed amendment document before marking it Executed."
+				"Attach the complete amended contract document before marking it Executed."
 			)
 
 		if not self.is_new():
 			old_doc = self.get_doc_before_save()
 
-			if old_doc and old_doc.status == "Executed":
-				frappe.throw(
-					"An executed amendment cannot be edited."
-				)
+			if old_doc:
+				if old_doc.status == "Executed":
+					frappe.throw(
+						"An executed amendment cannot be edited."
+					)
+
+				if old_doc.original_contract != self.original_contract:
+					frappe.throw(
+						"The original Contract cannot be changed after creating an amendment."
+					)
+
+				if old_doc.amendment_number != self.amendment_number:
+					frappe.throw(
+						"The amendment number cannot be changed."
+					)
 
 		duplicate = frappe.db.exists(
 			"Contract Amendment",
@@ -90,13 +102,10 @@ class ContractAmendment(Document):
 		if old_doc and old_doc.status == "Executed":
 			return
 
-		version = frappe.get_doc({
-			"doctype": "Contract Version",
-			"contract": self.original_contract,
-			"document": self.document,
-			"version_type": "Amendment",
-			"version_title": self.amendment_title,
-			"change_summary": self.changes
-		})
-
-		version.insert(ignore_permissions=True)
+		add_contract_version(
+			contract_name=self.original_contract,
+			document=self.document,
+			version_type="Amendment",
+			version_title=self.amendment_title,
+			change_summary=self.changes,
+		)

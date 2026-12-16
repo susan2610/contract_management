@@ -7,7 +7,6 @@
  "doctype": "DocType",
  "engine": "InnoDB",
  "field_order": [
-  "contract",
   "version_number",
   "document",
   "column_break_rvyd",
@@ -23,14 +22,6 @@
   "review_status"
  ],
  "fields": [
-  {
-   "fieldname": "contract",
-   "fieldtype": "Link",
-   "in_list_view": 1,
-   "label": "Contract",
-   "options": "Contract",
-   "reqd": 1
-  },
   {
    "fieldname": "version_number",
    "fieldtype": "Int",
@@ -85,7 +76,8 @@
    "default": "0",
    "fieldname": "is_current_version",
    "fieldtype": "Check",
-   "label": "Is Current Version"
+   "label": "Is Current Version",
+   "allow_on_submit": 1
   },
   {
    "fieldname": "column_break_ejqw",
@@ -105,57 +97,15 @@
   }
  ],
  "grid_page_length": 50,
+ "istable": 1,
  "links": [],
- "modified": "2026-11-30 11:12:29.851726",
+ "modified": "2026-12-10 14:18:04.024559",
  "modified_by": "Administrator",
  "module": "Contract Management",
  "name": "Contract Version",
  "naming_rule": "Expression",
  "owner": "Administrator",
- "permissions": [
-  {
-   "create": 1,
-   "delete": 1,
-   "email": 1,
-   "export": 1,
-   "print": 1,
-   "read": 1,
-   "report": 1,
-   "role": "System Manager",
-   "share": 1,
-   "write": 1
-  },
-  {
-   "create": 1,
-   "email": 1,
-   "export": 1,
-   "print": 1,
-   "read": 1,
-   "report": 1,
-   "role": "Contract Manager",
-   "share": 1,
-   "write": 1
-  },
-  {
-   "email": 1,
-   "export": 1,
-   "print": 1,
-   "read": 1,
-   "report": 1,
-   "role": "Contract Reviewer",
-   "share": 1,
-   "write": 1
-  },
-  {
-   "email": 1,
-   "export": 1,
-   "print": 1,
-   "read": 1,
-   "report": 1,
-   "role": "Contract Approver",
-   "share": 1
-  }
- ],
+ "permissions": [],
  "row_format": "Dynamic",
  "rows_threshold_for_grid_search": 20,
  "show_title_field_in_link": 1,

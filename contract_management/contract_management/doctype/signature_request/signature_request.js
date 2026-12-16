@@ -1,4 +1,26 @@
 frappe.ui.form.on("Signature Request", {
+    contract(frm) {
+        if (!frm.doc.contract) {
+            frm.set_value("version", "");
+            return;
+        }
+
+        frappe.db.get_value(
+            "Contract",
+            frm.doc.contract,
+            "contract_version"
+        ).then(r => {
+            const current_version = r.message?.contract_version;
+            if (current_version) {
+                frm.set_value("version", current_version);
+            } else {
+                frm.set_value("version", "");
+                frappe.msgprint(
+                    "This Contract does not have a current version set."
+                );
+            }
+        });
+    },
     refresh(frm) {
         if (frm.doc.status === "Draft" && !frm.doc.document_id) {
             frm.add_custom_button("Create Documenso Envelope", () => {
@@ -6,7 +28,11 @@ frappe.ui.form.on("Signature Request", {
                     "Create a Documenso envelope using the saved signing layout?",
                     () => {
                         frappe.call({
-                            method: "docusign_integration.services.envelopes.create_envelope_from_signature_request",
+                            method: frm.doc.contract_amendment
+                                ?
+                            "docusign_integration.services.envelopes.create_envelope_from_amendment_signature_request"
+                                :
+                            "docusign_integration.services.envelopes.create_envelope_from_signature_request",
                             args: {
                                 signature_request_name: frm.doc.name
                             },

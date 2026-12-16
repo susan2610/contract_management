@@ -22,9 +22,14 @@
   "column_break_ddrz",
   "end_date",
   "currency",
-  "contract_version",
+  "current_version_display",
   "section_break_kryf",
-  "cancellation_reason"
+  "cancellation_reason",
+  "collaborators_section",
+  "collaborator_details",
+  "amended_from",
+  "section_break_pomd",
+  "version_history"
  ],
  "fields": [
   {
@@ -55,6 +60,7 @@
    "reqd": 1
   },
   {
+   "allow_on_submit": 1,
    "default": "Draft",
    "fieldname": "contract_status",
    "fieldtype": "Select",
@@ -97,7 +103,8 @@
    "fieldtype": "Link",
    "label": "Contract Owner",
    "options": "User",
-   "reqd": 1
+   "reqd": 1,
+   "allow_on_submit": 1
   },
   {
    "fieldname": "column_break_ddrz",
@@ -116,9 +123,18 @@
   },
   {
    "fieldname": "contract_version",
-   "fieldtype": "Link",
+   "fieldtype": "Data",
    "label": "Current Version",
-   "options": "Contract Version"
+   "allow_on_submit": 1,
+   "read_only": 1,
+   "hidden": 1
+  },
+  {
+   "fieldname": "current_version_display",
+   "fieldtype": "Data",
+   "label": "Current Version",
+   "read_only": 1,
+   "allow_on_submit": 1
   },
   {
    "fieldname": "section_break_kryf",
@@ -128,11 +144,44 @@
    "fieldname": "cancellation_reason",
    "fieldtype": "Small Text",
    "label": "Cancellation Reason"
+  },
+  {
+   "fieldname": "collaborators_section",
+   "fieldtype": "Section Break",
+   "label": "Collaborators"
+  },
+  {
+   "fieldname": "collaborator_details",
+   "fieldtype": "Table",
+   "label": "Collaborator Details",
+   "options": "Contract Collaborator"
+  },
+  {
+   "fieldname": "amended_from",
+   "fieldtype": "Link",
+   "label": "Amended From",
+   "no_copy": 1,
+   "options": "Contract",
+   "print_hide": 1,
+   "read_only": 1,
+   "search_index": 1
+  },
+  {
+   "fieldname": "section_break_pomd",
+   "fieldtype": "Section Break"
+  },
+  {
+   "fieldname": "version_history",
+   "fieldtype": "Table",
+   "label": "Version History",
+   "options": "Contract Version",
+   "allow_on_submit": 1
   }
  ],
  "grid_page_length": 50,
+ "is_submittable": 1,
  "links": [],
- "modified": "2026-11-30 11:00:09.264626",
+ "modified": "2026-12-10 14:37:57.156760",
  "modified_by": "Administrator",
  "module": "Contract Management",
  "name": "Contract",
@@ -160,6 +209,7 @@
    "report": 1,
    "role": "Contract Manager",
    "share": 1,
+   "submit": 1,
    "write": 1
   },
   {

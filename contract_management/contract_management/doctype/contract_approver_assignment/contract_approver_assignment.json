@@ -1,0 +1,40 @@
+{
+ "actions": [],
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "field_order": [
+  "approver",
+  "approver_role",
+  "approval_level"
+ ],
+ "fields": [
+  {
+   "fieldname": "approver",
+   "fieldtype": "Link",
+   "in_list_view": 1,
+   "label": "Approver",
+   "options": "User",
+   "reqd": 1
+  },
+  {
+   "fieldname": "approver_role",
+   "fieldtype": "Select",
+   "in_list_view": 1,
+   "label": "Approver Role",
+   "options": "Legal Head\nFinance Head\nDepartment Head\nManagement\nOther",
+   "reqd": 1
+  },
+  {
+   "fieldname": "approval_level",
+   "fieldtype": "Int",
+   "label": "Approval Level"
+  }
+ ],
+ "istable": 1,
+ "module": "Contract Management",
+ "name": "Contract Approver Assignment",
+ "owner": "Administrator",
+ "permissions": [],
+ "sort_field": "creation",
+ "sort_order": "ASC"
+}

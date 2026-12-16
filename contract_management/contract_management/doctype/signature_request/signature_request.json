@@ -8,16 +8,17 @@
  "engine": "InnoDB",
  "field_order": [
   "contract",
+  "version",
   "document_id",
+  "signing_fields",
   "sent_on",
   "column_break_qgkq",
-  "version",
   "status",
   "completed_on",
   "signed_document",
-  "signing_fields",
   "section_break_iipa",
-  "remarks"
+  "remarks",
+  "contract_amendment"
  ],
  "fields": [
   {
@@ -25,13 +26,18 @@
    "fieldtype": "Link",
    "in_list_view": 1,
    "label": "Contract",
-   "options": "Contract",
-   "reqd": 1
+   "options": "Contract"
   },
   {
    "fieldname": "document_id",
    "fieldtype": "Data",
    "label": "Document ID"
+  },
+  {
+   "fieldname": "signing_fields",
+   "fieldtype": "Code",
+   "label": "Signing Fields",
+   "options": "JSON"
   },
   {
    "fieldname": "sent_on",
@@ -44,11 +50,10 @@
   },
   {
    "fieldname": "version",
-   "fieldtype": "Link",
+   "fieldtype": "Data",
    "in_list_view": 1,
    "label": "Version",
-   "options": "Contract Version",
-   "reqd": 1
+   "read_only": 1
   },
   {
    "default": "Draft",
@@ -70,13 +75,6 @@
    "label": "Signed Document"
   },
   {
-   "fieldname": "signing_fields",
-   "fieldtype": "Code",
-   "hidden": 1,
-   "label": "Signing Fields",
-   "options": "JSON"
-  },
-  {
    "fieldname": "section_break_iipa",
    "fieldtype": "Section Break"
   },
@@ -84,11 +82,17 @@
    "fieldname": "remarks",
    "fieldtype": "Small Text",
    "label": "Remarks"
+  },
+  {
+   "fieldname": "contract_amendment",
+   "fieldtype": "Link",
+   "label": "Contract Amendment",
+   "options": "Contract Amendment"
   }
  ],
  "grid_page_length": 50,
  "links": [],
- "modified": "2026-11-30 10:59:45.151739",
+ "modified": "2026-12-10 12:11:36.621795",
  "modified_by": "Administrator",
  "module": "Contract Management",
  "name": "Signature Request",

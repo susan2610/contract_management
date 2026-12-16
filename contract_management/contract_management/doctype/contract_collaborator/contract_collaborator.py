@@ -26,25 +26,27 @@ class ContractCollaborator(Document):
 		role: DF.Literal["Legal Reviewer", "Finance Reviewer", "Business Reviewer", "Compliance Reviewer", "Other"]
 	# end: auto-generated types
 
+
 	_DOCTYPE_NAME = "Contract Collaborator"
 
-	def before_insert(self):
+	def validate(self):
 		if not self.assigned_on:
 			self.assigned_on = frappe.utils.now_datetime()
 
-	def validate(self):
-		if self.is_new():
-			return
+		old_doc = None
+		if not self.is_new():
+			old_doc = self.get_doc_before_save()
 
-		old_doc = self.get_doc_before_save()
-
-		if not old_doc:
-			return
-
-		review_changed = (
-			old_doc.review_status != self.review_status
-			or old_doc.comments != self.comments
-		)
+		if old_doc:
+			review_changed = (
+				old_doc.review_status != self.review_status
+				or old_doc.comments != self.comments
+			)
+		else:
+			review_changed = (
+				self.review_status not in [None, "Not Started"]
+				or bool(self.comments)
+			)
 
 		if not review_changed:
 			return
@@ -57,7 +59,10 @@ class ContractCollaborator(Document):
 				"Only the assigned collaborator can submit review feedback."
 			)
 
-		if self.review_status in ["Changes Requested", "Rejected"] and not self.comments:
+		if (
+			self.review_status in ["Changes Requested", "Rejected"]
+			and not self.comments
+		):
 			frappe.throw(
 				"Please add comments when requesting changes or rejecting a Contract."
 			)

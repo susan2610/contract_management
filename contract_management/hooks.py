@@ -305,8 +305,10 @@ require_type_annotated_api_methods = True
 # List of apps whose translatable strings should be excluded from this app's translations.
 # ignore_translatable_strings_from = []
 
-# Load the frontend on every path under /my-contracts
+# Load the frontend for the counterparty login and dashboard
 website_route_rules = [
-	{"from_route": "/my-contracts", "to_route": "my-contracts"},
-	{"from_route": "/my-contracts/<path:app_path>", "to_route": "my-contracts"},
+    {"from_route": "/counterparty-login", "to_route": "my-contracts"},
+    {"from_route": "/counterparty-login/<path:app_path>", "to_route": "my-contracts"},
+    {"from_route": "/my-contracts", "to_route": "my-contracts"},
+    {"from_route": "/my-contracts/<path:app_path>", "to_route": "my-contracts"},
 ]

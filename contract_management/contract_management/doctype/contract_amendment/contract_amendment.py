@@ -55,10 +55,26 @@ class ContractAmendment(Document):
 				"Amendments can only be created for Executed or Active Contracts."
 			)
 
-		if self.status == "Executed" and not self.document:
-			frappe.throw(
-				"Attach the complete amended contract document before marking it Executed."
+		if self.status == "Executed":
+			if not self.document:
+				frappe.throw(
+					"Attach the complete amended contract document before marking it Executed."
+				)
+			signed_request = frappe.db.exists(
+				"Signature Request",
+				{
+					"contract_amendment": self.name,
+					"status": "Completed",
+					"signed_document": self.document,
+				}
 			)
+
+			if not signed_request:
+				frappe.throw(
+					"An amendment can only be marked Executed after "
+					"its linked Documenso Signature Request is completed "
+					"and its signed PDF is attached."
+				)
 
 		if not self.is_new():
 			old_doc = self.get_doc_before_save()

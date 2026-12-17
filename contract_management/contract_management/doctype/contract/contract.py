@@ -4,6 +4,11 @@
 import frappe
 from frappe.model.document import Document
 
+from contract_management.counterparty_access import (
+    get_counterparty_for_user,
+    is_website_user,
+)
+
 
 class Contract(Document):
     # begin: auto-generated types
@@ -36,7 +41,23 @@ class Contract(Document):
 
     _DOCTYPE_NAME = "Contract"
 
+    def before_submit(self):
+        if not is_website_user(frappe.session.user):
+            return
+
+        old_doc = self.get_doc_before_save()
+        if (
+            frappe.flags.get("counterparty_portal_workflow_action")
+            != "Counterparty Approve"
+            or not old_doc
+            or old_doc.contract_status != "Counterparty Review"
+            or self.contract_status != "Approved"
+        ):
+            frappe.throw("Counterparties can only submit a contract by approving it.")
+
     def validate(self):
+        self.validate_counterparty_portal_update()
+
         for row in self.version_history:
             if not row.created_by:
                 row.created_by = frappe.session.user
@@ -55,3 +76,41 @@ class Contract(Document):
         else:
             self.contract_version = None
             self.current_version_display = None
+
+    def validate_counterparty_portal_update(self):
+        user = frappe.session.user
+        if not is_website_user(user):
+            return
+
+        counterparty = get_counterparty_for_user(user)
+        if not counterparty or self.counterparty != counterparty:
+            frappe.throw("You are not permitted to update this contract.")
+
+        old_doc = self.get_doc_before_save()
+        if not old_doc:
+            frappe.throw("Counterparties cannot create contracts.")
+
+        changed_fields = [
+            field.fieldname
+            for field in self.meta.fields
+            if self.get(field.fieldname) != old_doc.get(field.fieldname)
+        ]
+        if not changed_fields:
+            return
+
+        workflow_action_targets = {
+            "Counterparty Approve": "Approved",
+            "Counterparty Reject": "Rejected",
+        }
+        workflow_action = frappe.flags.get("counterparty_portal_workflow_action")
+        if not workflow_action:
+            frappe.throw(
+                "Counterparties can only update contracts through the review actions."
+            )
+
+        if (
+            workflow_action not in workflow_action_targets
+            or old_doc.contract_status != "Counterparty Review"
+            or self.contract_status != workflow_action_targets[workflow_action]
+        ):
+            frappe.throw("This counterparty workflow transition is not permitted.")

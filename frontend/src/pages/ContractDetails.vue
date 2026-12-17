@@ -1,13 +1,26 @@
 <script setup lang="ts">
 import { ref, onMounted } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
-import { Badge, Button, ErrorMessage, frappeRequest } from 'frappe-ui'
+import {
+  Badge,
+  Button,
+  ErrorMessage,
+  Textarea,
+  frappeRequest,
+} from 'frappe-ui'
 
 interface Signature {
   status: string | null
   sent_on: string | null
   completed_on: string | null
   has_signed_document: boolean
+}
+
+interface ReviewComment {
+  name: string
+  comment_by: string | null
+  content: string
+  creation: string
 }
 
 interface Contract {
@@ -22,6 +35,7 @@ interface Contract {
   version_title: string | null
   version_number: number | null
   signature: Signature
+  review_comments: ReviewComment[]
 }
 
 const route = useRoute()
@@ -31,6 +45,27 @@ const contract = ref<Contract | null>(null)
 const loading = ref(true)
 const error = ref('')
 const documentLoading = ref(false)
+const reviewText = ref('')
+const reviewSubmitting = ref(false)
+const reviewAction = ref<'feedback' | 'Approve' | 'Reject' | null>(null)
+const reviewError = ref('')
+const reviewSuccess = ref('')
+
+function getErrorMessage(error: unknown, fallback: string) {
+  if (error instanceof Error && error.message) return error.message
+
+  if (error && typeof error === 'object') {
+    const messages = 'messages' in error ? error.messages : undefined
+    if (Array.isArray(messages) && typeof messages[0] === 'string') {
+      return messages[0]
+    }
+
+    const message = 'message' in error ? error.message : undefined
+    if (typeof message === 'string' && message) return message
+  }
+
+  return fallback
+}
 
 function formatDate(date: string | null) {
   if (!date) return 'Not specified'
@@ -115,11 +150,8 @@ async function fetchContractDetails() {
     })
 
     contract.value = response
-  } catch (err: any) {
-    error.value =
-      err?.messages?.[0] ||
-      err?.message ||
-      'Unable to load contract details.'
+  } catch (err: unknown) {
+    error.value = getErrorMessage(err, 'Unable to load contract details.')
   } finally {
     loading.value = false
   }
@@ -167,9 +199,9 @@ async function viewDocument() {
     newWindow.location.href = url
 
     setTimeout(() => URL.revokeObjectURL(url), 60000)
-  } catch (err: any) {
+  } catch (err: unknown) {
     newWindow.close()
-    error.value = err.message || 'Unable to open the document.'
+    error.value = getErrorMessage(err, 'Unable to open the document.')
   } finally {
     documentLoading.value = false
   }
@@ -192,10 +224,84 @@ async function downloadDocument() {
     document.body.removeChild(link)
 
     URL.revokeObjectURL(url)
-  } catch (err: any) {
-    error.value = err.message || 'Unable to download the document.'
+  } catch (err: unknown) {
+    error.value = getErrorMessage(err, 'Unable to download the document.')
   } finally {
     documentLoading.value = false
+  }
+}
+
+async function submitReviewComment() {
+  if (!contract.value || contract.value.contract_status !== 'Counterparty Review') {
+    reviewError.value = 'This contract is not awaiting counterparty review.'
+    return
+  }
+
+  const comment = reviewText.value.trim()
+  if (!comment) {
+    reviewError.value = 'Please add a comment before submitting.'
+    return
+  }
+
+  reviewSubmitting.value = true
+  reviewAction.value = 'feedback'
+  reviewError.value = ''
+  reviewSuccess.value = ''
+
+  try {
+    await frappeRequest({
+      url: '/api/method/contract_management.api.counterparty_portal.submit_counterparty_review_comment',
+      method: 'POST',
+      params: {
+        contract_name: contract.value.name,
+        comment,
+      },
+    })
+
+    reviewText.value = ''
+    reviewSuccess.value = 'Your feedback has been submitted.'
+    await fetchContractDetails()
+  } catch (err: unknown) {
+    reviewError.value = getErrorMessage(err, 'Unable to submit your feedback.')
+  } finally {
+    reviewSubmitting.value = false
+    reviewAction.value = null
+  }
+}
+
+async function submitDecision(decision: 'Approve' | 'Reject') {
+  if (!contract.value || contract.value.contract_status !== 'Counterparty Review') {
+    reviewError.value = 'This contract is not awaiting counterparty review.'
+    return
+  }
+
+  reviewSubmitting.value = true
+  reviewAction.value = decision
+  reviewError.value = ''
+  reviewSuccess.value = ''
+
+  try {
+    await frappeRequest({
+      url: '/api/method/contract_management.api.counterparty_portal.submit_counterparty_decision',
+      method: 'POST',
+      params: {
+        contract_name: contract.value.name,
+        decision,
+        comment: reviewText.value.trim(),
+      },
+    })
+
+    reviewText.value = ''
+    reviewSuccess.value =
+      decision === 'Approve'
+        ? 'You approved this contract.'
+        : 'You rejected this contract.'
+    await fetchContractDetails()
+  } catch (err: unknown) {
+    reviewError.value = getErrorMessage(err, 'Unable to submit your decision.')
+  } finally {
+    reviewSubmitting.value = false
+    reviewAction.value = null
   }
 }
 
@@ -335,6 +441,89 @@ onMounted(fetchContractDetails)
               <p v-else class="document-unavailable">
                 No document is attached to the current version.
               </p>
+            </section>
+
+            <section
+              v-if="contract.contract_status === 'Counterparty Review' || contract.review_comments?.length"
+              class="detail-card review-card"
+            >
+              <div class="card-heading">
+                <span class="card-icon review-icon" aria-hidden="true">✦</span>
+                <div>
+                  <h2>Counterparty review</h2>
+                  <p>
+                    {{
+                      contract.contract_status === 'Counterparty Review'
+                        ? 'Share feedback or submit your decision.'
+                        : 'Your review and submitted comments.'
+                    }}
+                  </p>
+                </div>
+              </div>
+
+              <div
+                v-if="contract.contract_status === 'Counterparty Review'"
+                class="review-form"
+              >
+                <Textarea
+                  v-model="reviewText"
+                  label="Comments"
+                  placeholder="Add feedback or a note about your decision..."
+                  :disabled="reviewSubmitting"
+                  :maxlength="4000"
+                  :rows="4"
+                />
+
+                <div v-if="reviewError" class="review-message">
+                  <ErrorMessage :message="reviewError" />
+                </div>
+                <p v-if="reviewSuccess" class="review-success" role="status">
+                  {{ reviewSuccess }}
+                </p>
+
+                <div class="review-actions">
+                  <Button
+                    label="Submit feedback"
+                    variant="outline"
+                    theme="blue"
+                    :disabled="reviewSubmitting || !reviewText.trim()"
+                    :loading="reviewAction === 'feedback'"
+                    @click="submitReviewComment"
+                  />
+                  <span class="review-action-spacer" aria-hidden="true"></span>
+                  <Button
+                    label="Reject"
+                    theme="red"
+                    variant="outline"
+                    :disabled="reviewSubmitting"
+                    :loading="reviewAction === 'Reject'"
+                    @click="submitDecision('Reject')"
+                  />
+                  <Button
+                    label="Approve"
+                    theme="blue"
+                    variant="solid"
+                    :disabled="reviewSubmitting"
+                    :loading="reviewAction === 'Approve'"
+                    @click="submitDecision('Approve')"
+                  />
+                </div>
+              </div>
+
+              <div v-if="contract.review_comments?.length" class="review-history">
+                <h3>Review history</h3>
+                <article
+                  v-for="comment in contract.review_comments"
+                  :key="comment.name"
+                  class="review-comment"
+                >
+                  <div class="review-comment-heading">
+                    <strong>{{ comment.comment_by || 'You' }}</strong>
+                    <time>{{ formatDateTime(comment.creation) }}</time>
+                  </div>
+                  <p>{{ comment.content }}</p>
+                </article>
+              </div>
             </section>
           </div>
 
@@ -566,6 +755,11 @@ onMounted(fetchContractDetails)
   background: #f2f3ff;
 }
 
+.review-icon {
+  color: #3156c8;
+  background: #f0f4ff;
+}
+
 .overview-grid,
 .signature-grid {
   display: grid;
@@ -669,6 +863,79 @@ onMounted(fetchContractDetails)
   font-weight: 600;
 }
 
+.review-form {
+  display: grid;
+  gap: 14px;
+}
+
+.review-actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.review-action-spacer {
+  flex: 1;
+}
+
+.review-message {
+  margin-top: -4px;
+}
+
+.review-success {
+  margin: 0;
+  color: #287451;
+  font-size: 12px;
+}
+
+.review-history {
+  display: grid;
+  gap: 12px;
+  margin-top: 20px;
+  padding-top: 18px;
+  border-top: 1px solid #edf1f6;
+}
+
+.review-history h3 {
+  margin: 0;
+  color: #26364f;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.review-comment {
+  padding: 12px;
+  background: #f7f9fc;
+  border-radius: 10px;
+}
+
+.review-comment-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.review-comment-heading strong {
+  color: #26364f;
+  font-size: 11px;
+}
+
+.review-comment-heading time {
+  color: #8491a3;
+  font-size: 10px;
+}
+
+.review-comment p {
+  margin: 8px 0 0;
+  color: #52647e;
+  font-size: 12px;
+  line-height: 1.5;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
 .empty-note {
   padding: 14px;
   color: #718198;
@@ -733,6 +1000,10 @@ onMounted(fetchContractDetails)
     width: 100%;
     max-width: none;
     padding-left: 67px;
+  }
+
+  .review-action-spacer {
+    display: none;
   }
 }
 

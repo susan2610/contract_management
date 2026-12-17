@@ -312,3 +312,22 @@ website_route_rules = [
     {"from_route": "/my-contracts", "to_route": "my-contracts"},
     {"from_route": "/my-contracts/<path:app_path>", "to_route": "my-contracts"},
 ]
+
+permission_query_conditions = {
+    "Contract": "contract_management.counterparty_access.get_contract_permission_query_conditions",
+}
+
+has_permission = {
+    "Contract": "contract_management.counterparty_access.has_contract_permission",
+}
+
+doc_events = {
+    "User": {
+        "after_insert": "contract_management.counterparty_access.sync_counterparty_portal_role",
+        "on_update": "contract_management.counterparty_access.sync_counterparty_portal_role",
+    },
+    "Counterparty": {
+        "after_insert": "contract_management.counterparty_access.sync_counterparty_portal_users",
+        "on_update": "contract_management.counterparty_access.sync_counterparty_portal_users",
+    },
+}

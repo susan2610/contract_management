@@ -1,107 +1,326 @@
-# Contract Management
 
-A Frappe application for managing the complete contract lifecycle, from contract creation and internal review to approval, electronic signing, execution, and amendments.
+# Contract Lifecycle Management System
 
-The application also provides a Vue 3 counterparty portal built with Frappe UI, allowing external counterparties to access their associated contracts without Desk access.
+A Contract Lifecycle Management (CLM) application built using the Frappe Framework to manage contracts throughout their lifecycle, from creation and internal review to approval, electronic signing, execution, amendments, and counterparty collaboration.
 
-## Project Demo
+The system provides a centralized platform for managing contractual documents, maintaining version history, coordinating internal stakeholders, tracking approvals, and integrating electronic signatures through Documenso.
 
-Watch the demonstration of the Contract Lifecycle Management application:
+## Demo
 
-[**View CLM Project Demo on Google Drive**](https://drive.google.com/drive/folders/1s5wD5Ai_gyHXCnEG7eJGt0ocyg4Ny2kt?usp=drive_link)
+Watch the complete project demonstration:
+
+[View CLM Project Demo](https://drive.google.com/drive/folders/1s5wD5Ai_gyHXCnEG7eJGt0ocyg4Ny2kt?usp=drive_link)
+
+The demonstration covers:
+
+Contract Creation → Collaborator Assignment → Internal Review → Approval → Documenso Signing → Contract Execution → Counterparty Portal → Contract Amendment
+
+## Project Highlights
+
+- Centralized contract lifecycle management.
+- Contract creation and document management.
+- Contract version history maintained within the Contract document.
+- Collaborator assignment and review coordination.
+- Role-based contract approval workflows.
+- Documenso electronic signature integration.
+- Contract amendment management.
+- Dedicated Counterparty Portal.
+- Contract status and signing progress tracking.
+
+## Project Overview
+
+Organizations often manage contracts through disconnected documents, emails, and manual approval processes. This can lead to inconsistent document versions, delayed approvals, limited visibility into signing progress, and difficulty tracking contract changes.
+
+This application addresses these challenges by providing:
+
+- Centralized contract creation and management.
+- Internal review and approval through Frappe Workflows.
+- Contract version history maintained within the Contract document.
+- Collaborator assignment and review coordination.
+- Electronic signature integration through Documenso.
+- Contract amendment management linked to original contracts.
+- A dedicated Counterparty Portal for external contract access and collaboration.
+- Tracking of contract status and signature progress.
 
 ## Features
 
 ### Contract Management
-- Create and manage contracts.
-- Maintain counterparty information.
-- Assign contract owners.
-- Upload and manage contract documents.
-- Track contract lifecycle statuses.
-- Support contract cancellation and termination.
 
-### Collaboration and Approvals
-- Add collaborators to contracts.
-- Support contract review and feedback.
-- Manage contract approval workflows.
-- Support parallel approval decisions.
-- Track review and approval progress.
+- Create and manage contracts using a structured Contract DocType.
+- Support different contract types.
+- Assign contract owners and counterparties.
+- Maintain contract dates, documents, and lifecycle statuses.
+- Submit contracts into internal review and approval workflows.
+- Track contracts through signing, execution, and active stages.
 
-### Version History
-- Maintain version history within each Contract using a child table.
+### Contract Version History
+
+- Maintain contract version history within the Contract document.
 - Store version number, document, title, type, change summary, creator, and review status.
-- Identify the current contract version.
+- Identify the current version of a contract.
 - Preserve previous document snapshots.
-- Automatically add an amendment version when an amendment is successfully executed.
+- Update the current version document with the signed PDF after successful signing.
+- Record executed amendments as new entries in the original contract's version history.
 
-### Contract Amendments
+Version history is implemented as a child table inside the Contract DocType rather than as an independent version-management workflow.
+
+### Collaborator Management
+
+- Assign multiple collaborators to contracts.
+- Support different collaborator responsibilities:
+  - Legal Reviewer
+  - Finance Reviewer
+  - Business Reviewer
+  - Compliance Reviewer
+  - Other
+- Track collaborator information and review details.
+- Support collaboration during the internal contract review process.
+
+### Contract Approval Workflow
+
+Contract approvals are managed using Frappe Workflow.
+
+The workflow supports:
+
+- Internal review.
+- Submission for approval.
+- Approval and rejection actions.
+- Role-based workflow transitions.
+- Contract status tracking.
+- Approval by authorized Contract Approvers.
+
+The workflow supports parallel approval decisions rather than requiring every approver to act sequentially.
+
+### Contract Amendment Management
+
 - Create amendments linked to existing contracts.
-- Track amendment review and approval.
-- Submit approved amendments for electronic signing.
-- Update the original contract's version history after successful execution.
-- Preserve the original executed contract and previous versions.
+- Maintain amendment numbers, titles, reasons, effective dates, and supporting documents.
+- Allow amendments for contracts that are Executed or Active.
+- Manage amendments through a separate approval workflow.
+- Obtain approval before sending amendments for signature.
+- Track amendment signing independently from the original contract.
+- Mark amendments as Executed after successful signing.
+- Add executed amendment documents to the original contract's version history.
 
-### Electronic Signature Management
-- Integrate with the companion `docusign_integration` application.
-- Create and distribute Documenso signing envelopes.
-- Support sequential signing by the Contract Owner and Counterparty.
-- Configure signature and date fields for both signers.
-- Track signature request statuses.
-- Retrieve signed PDF documents.
-- Synchronize signing status manually from Documenso.
+The original executed contract is preserved, while subsequent changes are managed through linked amendments.
+
+### Documenso Electronic Signature Integration
+
+- Integrate with the separate Documenso Integration application.
+- Create signature requests from Frappe Desk.
+- Configure signer information and signature field positions.
+- Create and distribute Documenso envelopes.
+- Support signing by multiple parties.
+- Track signature request status and signer information.
+- Retrieve completed signed PDF documents.
+- Update the related contract or amendment after successful completion.
 
 ### Counterparty Portal
-- Separate authenticated portal for counterparties.
-- No Desk access required for portal users.
-- View contracts associated with their organization.
-- View contract details and current documents.
-- Access contract version information.
-- View electronic signature status and signing dates.
-- Download contract documents.
-- Review contracts and submit feedback.
-- Search and filter contracts by status.
 
-## Contract Lifecycle
+A dedicated Vue-based portal allows external counterparties to access their contractual information without requiring access to Frappe Desk.
 
-1. Create a counterparty.
-2. Create a contract and assign its owner and counterparty.
-3. Upload the initial contract document.
-4. Add collaborators for contract review.
-5. Maintain document snapshots in the Contract's version history.
-6. Submit the contract for internal review and approval.
-7. Create a Signature Request and configure signing fields.
-8. Create and distribute a Documenso envelope.
-9. Track signatures and synchronize the completed signed document.
-10. Move the contract to Executed and Active.
+Portal capabilities include:
 
-## Amendment Lifecycle
+- Counterparty authentication.
+- Access to contracts associated with the logged-in counterparty.
+- Contract listing and status information.
+- Search and contract status filters.
+- Contract details and document access.
+- Version history visibility.
+- Signature request status and signer information.
+- Review and feedback functionality.
+- Access-controlled document viewing and downloading.
 
-1. Create an amendment linked to an existing Executed or Active contract.
-2. Describe the proposed changes and upload the amended document.
-3. Submit the amendment for review.
-4. Obtain approval from the Contract Approver.
-5. Submit the amendment for electronic signing.
-6. Create and distribute its Documenso envelope.
-7. Retrieve the signed PDF after both parties complete signing.
-8. Mark the amendment as Executed.
-9. Add the signed amendment as a new version snapshot in the original Contract's version history.
+The portal uses Frappe APIs to retrieve contract information and enforce counterparty access restrictions.
 
-## Counterparty Access and Security
+### Role-Based Access Control
 
-- Counterparty users authenticate through the website portal.
-- Portal access is associated with an enabled Website User and its Counterparty record.
-- Backend methods verify counterparty access before returning contract information or documents.
-- Counterparty users do not require Desk access.
-- API credentials and webhook secrets must be kept out of source control.
+The application uses Frappe roles and permissions to control access to contract records and workflow actions.
 
-## Frontend
+| Role | Responsibility |
+|---|---|
+| Contract Manager | Create and manage contracts and amendments |
+| Contract Reviewer | Review contractual documents |
+| Contract Approver | Approve or reject contracts and amendments |
+| Counterparty | Access assigned contracts through the external portal |
+| System Manager | System administration and configuration |
 
-The counterparty portal is built using Vue 3 and Frappe UI.
+## Technology Stack
 
-Frontend source is located in `frontend/`.
+| Layer | Technology |
+|---|---|
+| Framework | Frappe Framework |
+| Backend | Python |
+| Database | MariaDB |
+| Cache and Queue | Redis |
+| Frontend | Vue 3 |
+| UI Components | Frappe UI |
+| Build Tool | Vite |
+| Electronic Signatures | Documenso API v2 |
+| Integration | Custom Frappe application |
 
-Install dependencies:
+## System Architecture
+
+The project is organized into two Frappe applications:
+
+### contract_management
+
+Responsible for the core Contract Lifecycle Management functionality:
+
+- Contract and amendment DocTypes.
+- Contract version history.
+- Collaborator management.
+- Contract and amendment workflows.
+- Counterparty management.
+- Counterparty Portal APIs.
+- Vue-based portal frontend.
+- Contract lifecycle logic.
+
+### docusign_integration
+
+Responsible for communication with Documenso:
+
+- Documenso Settings.
+- API communication.
+- Envelope creation and distribution.
+- Signature request handling.
+- Signed PDF retrieval.
+- Webhook event processing.
+- Signing completion synchronization.
+
+The two applications work together to provide the complete contract signing lifecycle.
+
+## Installation
+
+### Requirements
+
+- Frappe Framework and Frappe Bench.
+- Python.
+- Node.js and npm.
+- MariaDB.
+- Redis.
+- A Documenso account with API access.
+
+### Get the Applications
+
+From your Frappe Bench directory:
 
 ```bash
-cd apps/contract_management/frontend
-npm install
+bench get-app https://github.com/susan2610/docusign_integration.git --branch develop
+bench get-app https://github.com/susan2610/contract_management.git --branch develop
+```
+
+Create a site if you do not already have one:
+
+```bash
+bench new-site your-site-name
+```
+
+Install the applications:
+
+```bash
+bench --site your-site-name install-app docusign_integration
+bench --site your-site-name install-app contract_management
+```
+
+Run the development server:
+
+```bash
+bench start
+```
+
+Replace `your-site-name` with your actual Frappe site name.
+
+## Configuration
+
+### Documenso Configuration
+
+Configure Documenso Settings in Frappe Desk with:
+
+- API Base URL.
+- API Token.
+- Webhook Secret.
+- Signing configuration.
+- Signature field positions.
+- Date format and timezone.
+
+API Base URL:
+
+```text
+https://app.documenso.com/api/v2
+```
+
+### Webhook Configuration
+
+Configure the following endpoint in Documenso:
+
+```text
+https://your-domain/api/method/docusign_integration.services.webhooks.receive_documenso_webhook
+```
+
+Replace `your-domain` with the publicly accessible URL of your Frappe site.
+
+The webhook secret must match the secret configured in Documenso Settings.
+
+Keep API credentials and webhook secrets confidential.
+
+## Contract Lifecycle Workflow
+
+A typical contract lifecycle follows these stages:
+
+1. Contract creation by the Contract Manager.
+2. Counterparty and collaborator assignment.
+3. Internal review.
+4. Submission for approval.
+5. Approval or rejection through the Frappe Workflow.
+6. Creation of a Documenso Signature Request.
+7. Envelope distribution to the signers.
+8. Electronic signing by the required parties.
+9. Retrieval of the signed PDF.
+10. Contract execution and activation.
+11. Subsequent changes managed through linked amendments.
+
+## Amendment Workflow
+
+Amendments follow a separate lifecycle:
+
+1. Create an amendment linked to an existing Executed or Active contract.
+2. Enter the amendment details and supporting document.
+3. Submit the amendment for review.
+4. Obtain approval from the Contract Approver.
+5. Send the amendment for signature.
+6. Create and distribute its Documenso envelope.
+7. Obtain the required signatures.
+8. Retrieve the completed signed document.
+9. Mark the amendment as Executed.
+10. Add the signed amendment as a new version-history entry in the original contract.
+
+## Testing and Verification
+
+The following functionality has been exercised during development:
+
+- Contract creation and lifecycle workflows.
+- Collaborator assignment.
+- Contract approval and rejection.
+- Contract version-history updates.
+- Amendment creation and approval.
+- Documenso API connection.
+- Signature request creation and distribution.
+- Two-party electronic signing.
+- Signed PDF retrieval.
+- Contract execution through manual synchronization.
+- Amendment execution through manual synchronization.
+- Amendment version-history updates.
+- Counterparty authentication and contract access.
+- Portal document access and signature status display.
+
+Webhook endpoint reachability and test-event delivery have also been checked. Full automatic completion processing for an actual completed envelope remains subject to end-to-end verification.
+
+## Repositories
+
+- [Contract Management](https://github.com/susan2610/contract_management)
+- [Documenso Integration](https://github.com/susan2610/docusign_integration)
+
+## Demo
+
+[View Project Demonstration](https://drive.google.com/drive/folders/1s5wD5Ai_gyHXCnEG7eJGt0ocyg4Ny2kt?usp=drive_link)

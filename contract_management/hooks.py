@@ -336,5 +336,9 @@ fixtures = [
     {
         "dt": "Role",
         "filters": [["name", "=", "Counterparty Portal User"]],
-    }
+    },
+    {
+        "dt": "Workflow",
+        "filters": [["name", "=", "Contract Approval"]],
+    },
 ]

@@ -62,6 +62,14 @@ class IntegrationTestContractAmendment(IntegrationTestCase):
             "document": document,
         })
 
+    def make_completed_signature_request(self, amendment, document):
+        frappe.get_doc({
+            "doctype": "Signature Request",
+            "contract_amendment": amendment.name,
+            "status": "Completed",
+            "signed_document": document,
+        }).insert(ignore_permissions=True)
+
     def test_draft_amendment_does_not_create_version(self):
         amendment = self.make_amendment()
         amendment.insert(ignore_permissions=True)
@@ -76,6 +84,7 @@ class IntegrationTestContractAmendment(IntegrationTestCase):
         amendment.insert(ignore_permissions=True)
 
         amendment.document = "/files/test-amendment.pdf"
+        self.make_completed_signature_request(amendment, amendment.document)
         amendment.status = "Executed"
         self.save_without_workflow(amendment)
 
@@ -96,6 +105,7 @@ class IntegrationTestContractAmendment(IntegrationTestCase):
         amendment.insert(ignore_permissions=True)
 
         amendment.document = "/files/test-amendment.pdf"
+        self.make_completed_signature_request(amendment, amendment.document)
         amendment.status = "Executed"
         self.save_without_workflow(amendment)
 

@@ -1,4 +1,3 @@
-
 # Contract Lifecycle Management System
 
 A Contract Lifecycle Management (CLM) application built using the Frappe Framework to manage contracts throughout their lifecycle, from creation and internal review to approval, electronic signing, execution, amendments, and counterparty collaboration.
@@ -132,6 +131,28 @@ Portal capabilities include:
 - Access-controlled document viewing and downloading.
 
 The portal uses Frappe APIs to retrieve contract information and enforce counterparty access restrictions.
+
+### Counterparty Portal Screenshots
+
+1. **Counterparty Login**
+
+   ![Counterparty Login](Screenshots/Counterparty%20Portal%20Login.png)
+
+2. **Counterparty Dashboard**
+
+   ![Counterparty Dashboard](Screenshots/Counterparty%20Portal%20Dashboard.png)
+
+3. **Contract Listing**
+
+   ![Contract Listing](Screenshots/Counterparty%20Portal%20Contracts.png)
+
+4. **Contract Details**
+
+   ![Contract Details](Screenshots/Counterparty%20Portal%20Contract%20Details.png)
+
+5. **Review History**
+
+   ![Review History](Screenshots/Counterparty%20Portal%20Review%20History.png)
 
 ### Role-Based Access Control
 

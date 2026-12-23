@@ -331,3 +331,10 @@ doc_events = {
         "on_update": "contract_management.counterparty_access.sync_counterparty_portal_users",
     },
 }
+
+fixtures = [
+    {
+        "dt": "Role",
+        "filters": [["name", "=", "Counterparty Portal User"]],
+    }
+]
